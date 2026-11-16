@@ -1,0 +1,66 @@
+---
+// Case-study hero (Figma "Sisense Developer Platform — Webpage", frame 68:428,
+// Victor 2026-11-15): the first screen of the case sits in a coloured band
+// that runs the full browser width, right under the title. The media itself
+// is at most 1024px wide, centred, 4px corners, and touches the top and
+// bottom of the band - the colour shows only at the sides. Below 1024 +
+// gutters it shrinks with the page gutter (24px phones, 32px from sm, same as
+// the page). Band colour = `background` (frontmatter `hero.background`),
+// black by default; the same in light and dark mode.
+//
+// `src` is an image or an .mp4 clip; clips go through AutoVideo, so they play
+// natively and survive ClientRouter navigation (see AutoVideo.astro). Images
+// are click-to-zoom like the rest of the case (selector in [id].astro).
+// Set from the case's frontmatter `hero`, rendered by pages/projects/[id].astro.
+import AutoVideo from './AutoVideo.astro';
+
+type Props = {
+    src: string;
+    poster?: string;
+    alt: string;
+    background?: string;
+    class?: string;
+};
+
+const { src, poster, alt, background = '#000', class: className } = Astro.props;
+const isVideo = /\.(mp4|webm)$/i.test(src);
+---
+
+<div class:list={['case-hero', className]} style={{ backgroundColor: background }}>
+    <div class="case-hero__media">
+        {isVideo ? <AutoVideo src={src} poster={poster} alt={alt} /> : <img src={src} alt={alt} decoding="async" />}
+    </div>
+</div>
+
+<style>
+    /* Break out of the 880px content block to the full browser width. */
+    .case-hero {
+        margin-inline: calc(50% - 50vw);
+        padding-inline: 1.5rem;
+    }
+    @media (min-width: 640px) {
+        .case-hero {
+            padding-inline: 2rem;
+        }
+    }
+    .case-hero__media {
+        max-width: 1024px;
+        margin-inline: auto;
+    }
+    .case-hero__media :global(.auto-video) {
+        margin: 0;
+    }
+    .case-hero__media img,
+    .case-hero__media :global(video) {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 4px;
+    }
+    /* 100vw counts a classic (always visible) scrollbar, so the band can be a
+       few px wider than the window: clip that instead of letting the page
+       scroll sideways. `clip`, not `hidden`, keeps the sticky header working. */
+    :global(body:has(.case-hero)) {
+        overflow-x: clip;
+    }
+</style>

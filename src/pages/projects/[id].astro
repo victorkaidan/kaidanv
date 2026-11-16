@@ -1,5 +1,6 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
+import CaseHero from '../../components/CaseHero.astro';
 import ProjectIndex from '../../components/ProjectIndex.astro';
 import ProjectPreview from '../../components/ProjectPreview.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -35,8 +36,14 @@ type Props = {
 };
 
 const { project, indexProjects, prevProject, nextProject } = Astro.props;
-const { title, pageTitle, description, seo, draft } = project.data;
+const { title, pageTitle, eyebrow, subtitle, hero, description, seo, draft } = project.data;
 const { Content } = await render(project);
+// A case with a `hero` uses the header of Figma frame 68:428 (Victor,
+// 2026-11-15): 48px from the index rule to the title, title 40/52, subtitle
+// 8px under it (18/40), 48px down to the black hero band and 48px from the
+// band to the first block. Cases without one keep the older spacing.
+const indexClass = hero ? 'indent-text mb-10 sm:mb-12' : 'indent-text mb-10 sm:mb-16';
+const headerClass = hero ? 'indent-heading mb-8 md:mb-12' : 'indent-heading mb-8 md:mb-10';
 ---
 
 <BaseLayout
@@ -48,11 +55,24 @@ const { Content } = await render(project);
     background="nautilus"
     noindex={draft}
 >
-    <ProjectIndex projects={indexProjects} currentId={project.id} class="indent-text mb-10 sm:mb-16" />
+    <ProjectIndex projects={indexProjects} currentId={project.id} class={indexClass} />
     <article class="mb-12 md:mb-15">
-        <header class="indent-heading mb-8 md:mb-10">
+        <header class={headerClass}>
+            {eyebrow && <p class="mb-2 text-sm opacity-60 md:text-base">{eyebrow}</p>}
             <h1 class="page-title">{pageTitle ?? title}</h1>
+            {subtitle && <p class="mt-2 text-lg leading-7 md:leading-10">{subtitle}</p>}
         </header>
+        {
+            hero && (
+                <CaseHero
+                    src={hero.src}
+                    poster={hero.poster}
+                    alt={hero.alt}
+                    background={hero.background}
+                    class="mb-8 md:mb-12"
+                />
+            )
+        }
         <div class="prose sm:prose-lg flow max-w-none">
             <Content />
         </div>
@@ -91,7 +111,7 @@ const { Content } = await render(project);
 
     function setupZoom() {
         w.__mediumZoom?.detach();
-        w.__mediumZoom = mediumZoom('.prose img', {
+        w.__mediumZoom = mediumZoom('.prose img, .case-hero img', {
             margin: 24,
             background: 'rgba(20, 20, 20, 0.6)',
             scrollOffset: 40

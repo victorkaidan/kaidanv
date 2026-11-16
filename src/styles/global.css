@@ -28,6 +28,9 @@
     /* Link hover colour (Victor, 2026-11-05). Dark mode uses a lighter red,
        since #870000 on the dark background is barely legible. */
     --accent: #870000;
+    /* h1 colour (Victor, 2026-11-15): pure black, one step stronger than the
+       body text. Dark mode mirrors it to pure white. */
+    --text-strong: #000;
     /* Tesseract page background: figure edges and corner dots (Victor's
        original colours). The nautilus ink is its own artwork. */
     --bg-art-edge: #d5d3c7;
@@ -40,6 +43,7 @@ html.dark {
     --border-main: #f2f1ec;
     --border-subtle: #363633;
     --accent: #f28b82;
+    --text-strong: #fff;
     /* Mirrors the light pair: as far above the dark background as the
        originals sit below the light one. */
     --bg-art-edge: #3a3935;
@@ -87,6 +91,7 @@ html.dark {
     --border-color-subtle: var(--border-subtle);
     --background-color-subtle: var(--border-subtle);
     --text-color-accent: var(--accent);
+    --text-color-strong: var(--text-strong);
     --border-color-accent: var(--accent);
 }
 
@@ -190,6 +195,16 @@ html {
     .prose :where(h1, h2) {
         @apply font-medium;
     }
+    /* Heading colours (Victor, 2026-11-15): h1 = --text-strong (black /
+       white) - .page-title here, the home title via text-strong; h2 = the
+       link-hover colour, --accent - section h2 in article / case-study /
+       home bodies, including the case-study row labels (CaseRow). Not
+       included on purpose: the small "View next" / "Read next" h2 labels and
+       card titles that are links - those would lose their hover change.
+       Stronger than the typography plugin's heading colour. */
+    .prose h2:not(:where(.not-prose *)) {
+        color: var(--accent);
+    }
     .prose h3:not(:where(.not-prose *)) {
         font-size: 1.25em;
         font-weight: 600;
@@ -218,6 +233,7 @@ html {
        heading to its text. */
     .page-title {
         @apply text-[30px] leading-[38px] font-medium md:text-[40px] md:leading-[52px];
+        color: var(--text-strong);
     }
 
     /* A standalone rule on the edge of the 880 block: under the home page
@@ -266,6 +282,19 @@ html {
        Tag-agnostic selector: case-study headings were shifted up a level
        (sections h3 -> h2, sub-sections h5 -> h3) to match the Leadership
        articles, which moved these from h2 to h3. */
+    /* Image captions in case studies: same look as AutoVideo captions, so
+       stills and clips read as one set (Victor, 2026-11-15). */
+    .prose figure > figcaption {
+        @apply mt-2 text-center text-[0.85rem] opacity-70;
+    }
+
+    /* Images of one set shown as a single strip: no gap between them,
+       one caption under the last (Victor, 2026-11-15). */
+    .prose figure.figure-stack img {
+        display: block;
+        margin-block: 0;
+    }
+
     .prose .step-number {
         @apply opacity-30 mb-0;
     }

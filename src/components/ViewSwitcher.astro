@@ -1,0 +1,337 @@
+---
+// Several views of one screen (e.g. a model as code, diagram and table) with
+// an external segmented controller above them (Victor, 2026-11-16). The
+// controller is the product's own SwitchToggle (Figma frame 72:624, Onyx
+// design system): Saira 13/15, pill with 2px padding, selected option filled.
+// Figma gives the dark-theme colours; the light theme mirrors them with the
+// site's text colour.
+//
+// Behaviour:
+// - The views advance on their own, one step every `interval` ms, in
+//   controller order, wrapping from the last to the first.
+// - Any user action on the component (click or key on the controller, a tap
+//   or click on the image, e.g. to zoom it) switches to manual mode for
+//   `manualMs` (10s); after that the cycle resumes with the next view.
+// - The cycle runs only while the component is on screen, and not at all
+//   with prefers-reduced-motion - the controller still works.
+// - Controller and image are one state: whatever is selected is shown.
+// - The selected fill is a single pill that slides between options (300ms
+//   ease-in-out), not a background that jumps; the label colour flips
+//   exactly under the pill (see .vs-pill). Reduced motion: no slide.
+// - The controller is centred above the image.
+// Views are stacked in one grid cell, so the height never jumps; inactive
+// views are visibility:hidden (out of the accessibility tree and not
+// clickable). Keyboard: tabs pattern - arrows / Home / End move the
+// selection.
+import '@fontsource/saira/400.css';
+
+type View = { label: string; src: string; alt: string };
+type Props = {
+    views: View[];
+    /** Index of the view shown first. */
+    start?: number;
+    /** Accessible name of the controller. */
+    label: string;
+    caption?: string;
+    interval?: number;
+    manualMs?: number;
+};
+
+const { views, start = 0, label, caption, interval = 4000, manualMs = 10000 } = Astro.props;
+const uid = `vs-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<figure class="view-switcher" data-view-switcher data-interval={interval} data-manual={manualMs}>
+    <div class="vs-tabs" role="tablist" aria-label={label}>
+        {
+            views.map((view, i) => (
+                <button
+                    type="button"
+                    role="tab"
+                    class="vs-tab vs-label"
+                    id={`${uid}-tab-${i}`}
+                    aria-controls={`${uid}-panel-${i}`}
+                    aria-selected={i === start ? 'true' : 'false'}
+                    tabindex={i === start ? 0 : -1}
+                    data-vs-tab
+                >
+                    {view.label}
+                </button>
+            ))
+        }
+        <span class="vs-pill" aria-hidden="true">
+            {views.map((view) => <span class="vs-label">{view.label}</span>)}
+        </span>
+    </div>
+    <div class="vs-stage">
+        {
+            views.map((view, i) => (
+                <div
+                    role="tabpanel"
+                    class:list={['vs-panel', i === start && 'is-active']}
+                    id={`${uid}-panel-${i}`}
+                    aria-labelledby={`${uid}-tab-${i}`}
+                    data-vs-panel
+                >
+                    <img src={view.src} alt={view.alt} loading="lazy" decoding="async" />
+                </div>
+            ))
+        }
+    </div>
+    {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+    .view-switcher {
+        /* Light theme: Figma's dark values mirrored onto the site text colour. */
+        --vs-ink: 23 23 23;
+        --vs-selected-text: #f2f1ec;
+    }
+    :global(html.dark) .view-switcher {
+        /* Dark theme: Figma 72:624 as is. */
+        --vs-ink: 242 247 255;
+        --vs-selected-text: #0f1219;
+    }
+
+    /* Centred above the image (Victor, 2026-11-16). */
+    .vs-tabs {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        width: fit-content;
+        padding: 2px;
+        margin: 0 auto 0.75rem;
+        border: 1px solid rgb(var(--vs-ink) / 0.3);
+        border-radius: 14px;
+    }
+    /* One option label - shared by the real buttons and their copies in the
+       pill, so both rows have exactly the same geometry. */
+    .vs-label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 20px;
+        padding-inline: 12px;
+        border-radius: 12px;
+        font-family: 'Saira', sans-serif;
+        font-size: 13px;
+        line-height: 15px;
+        letter-spacing: 0.7px;
+        white-space: nowrap;
+    }
+    .vs-tab {
+        position: relative;
+        color: rgb(var(--vs-ink) / 0.6);
+        cursor: pointer;
+        transition: color 250ms;
+    }
+    /* The selected fill slides from option to option (Victor, 2026-11-16).
+       It is a full copy of the option row - fill colour, labels in the
+       selected text colour - laid exactly over the real buttons and clipped
+       to the selected option's pill shape; the script moves the clip. So the
+       text turns light exactly where the fill is under it, mid-slide too.
+       Until the script has placed it (or without JS) the selected button
+       carries the fill itself. */
+    .vs-pill {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 2px;
+        border-radius: 12px;
+        background-color: rgb(var(--vs-ink) / 0.8);
+        color: var(--vs-selected-text);
+        pointer-events: none;
+        visibility: hidden;
+        clip-path: inset(50% round 12px);
+    }
+    .vs-tabs.has-pill .vs-pill {
+        visibility: visible;
+    }
+    .vs-tabs.is-animated .vs-pill {
+        transition: clip-path 300ms cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    /* Bigger touch target than the 20px pill, vertically only. */
+    .vs-tab::before {
+        content: '';
+        position: absolute;
+        inset: -8px 0;
+    }
+    /* Site-wide hover: text fades to the accent colour. The selected option
+       keeps its colours, like the current item of any menu. */
+    .vs-tab[aria-selected='false']:hover {
+        color: var(--accent);
+    }
+    .vs-tab[aria-selected='true'] {
+        cursor: default;
+    }
+    .vs-tabs:not(.has-pill) .vs-tab[aria-selected='true'] {
+        background-color: rgb(var(--vs-ink) / 0.8);
+        color: var(--vs-selected-text);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .vs-tabs.is-animated .vs-pill,
+        .vs-tab {
+            transition: none;
+        }
+    }
+    .vs-tab:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    .vs-stage {
+        display: grid;
+    }
+    .vs-panel {
+        grid-area: 1 / 1;
+        visibility: hidden;
+    }
+    .vs-panel.is-active {
+        visibility: visible;
+    }
+    .vs-panel img {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin: 0;
+    }
+</style>
+
+<script>
+    type Cleanup = () => void;
+    const w = window as Window & { __viewSwitcherCleanups?: Cleanup[] };
+
+    function init(root: HTMLElement): Cleanup {
+        const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-vs-tab]'));
+        const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-vs-panel]'));
+        const n = tabs.length;
+        const interval = Number(root.dataset.interval) || 4000;
+        const manualMs = Number(root.dataset.manual) || 10000;
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        let current = Math.max(
+            0,
+            tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true')
+        );
+        let timer: number | undefined;
+        let onScreen = false;
+        let manualUntil = 0;
+
+        const tablist = root.querySelector<HTMLElement>('[role="tablist"]')!;
+        const pill = root.querySelector<HTMLElement>('.vs-pill')!;
+
+        // Sliding fill: clip the pill layer to the selected button's box.
+        function placeIndicator() {
+            const box = pill.getBoundingClientRect();
+            const tab = tabs[current].getBoundingClientRect();
+            if (!tab.width) return;
+            const top = tab.top - box.top;
+            const right = box.right - tab.right;
+            const bottom = box.bottom - tab.bottom;
+            const left = tab.left - box.left;
+            pill.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px round 12px)`;
+        }
+
+        function show(i: number, focus = false) {
+            current = (i + n) % n;
+            tabs.forEach((tab, j) => {
+                const selected = j === current;
+                tab.setAttribute('aria-selected', String(selected));
+                tab.tabIndex = selected ? 0 : -1;
+            });
+            panels.forEach((panel, j) => panel.classList.toggle('is-active', j === current));
+            placeIndicator();
+            if (focus) tabs[current].focus();
+        }
+
+        // First placement without animation, then switch transitions on.
+        placeIndicator();
+        tablist.classList.add('has-pill');
+        let raf = requestAnimationFrame(() => {
+            raf = requestAnimationFrame(() => tablist.classList.add('is-animated'));
+        });
+        // Tab widths change when Saira finishes loading (and on zoom):
+        // follow them so the fill always fits the selected label.
+        const resizeObserver = new ResizeObserver(() => placeIndicator());
+        tabs.forEach((tab) => resizeObserver.observe(tab));
+
+        function schedule(delay: number) {
+            window.clearTimeout(timer);
+            timer = undefined;
+            if (!onScreen || reducedMotion.matches || n < 2) return;
+            timer = window.setTimeout(() => {
+                show(current + 1);
+                schedule(interval);
+            }, delay);
+        }
+
+        // Any user action: manual mode for manualMs, then the cycle resumes.
+        function interact(select?: number, focus = false) {
+            if (select !== undefined) show(select, focus);
+            manualUntil = Date.now() + manualMs;
+            schedule(manualMs);
+        }
+
+        const onTabClick = (e: Event) => interact(tabs.indexOf(e.currentTarget as HTMLButtonElement));
+        tabs.forEach((tab) => tab.addEventListener('click', onTabClick));
+
+        const keys: Record<string, (i: number) => number> = {
+            ArrowRight: (i) => i + 1,
+            ArrowDown: (i) => i + 1,
+            ArrowLeft: (i) => i - 1,
+            ArrowUp: (i) => i - 1,
+            Home: () => 0,
+            End: () => n - 1
+        };
+        const onKey = (e: KeyboardEvent) => {
+            const move = keys[e.key];
+            if (!move) return;
+            e.preventDefault();
+            interact(move(current), true);
+        };
+        tablist.addEventListener('keydown', onKey);
+
+        // A tap or click on the image (e.g. to zoom it) also holds the view.
+        const stage = root.querySelector<HTMLElement>('.vs-stage')!;
+        const onStagePointer = () => interact();
+        stage.addEventListener('pointerdown', onStagePointer);
+
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                onScreen = entry.isIntersecting;
+                if (onScreen) schedule(Math.max(manualUntil - Date.now(), interval));
+                else schedule(0);
+            },
+            { threshold: 0.3 }
+        );
+        observer.observe(root);
+
+        const onMotionChange = () => schedule(interval);
+        reducedMotion.addEventListener('change', onMotionChange);
+
+        return () => {
+            window.clearTimeout(timer);
+            cancelAnimationFrame(raf);
+            resizeObserver.disconnect();
+            observer.disconnect();
+            reducedMotion.removeEventListener('change', onMotionChange);
+            tabs.forEach((tab) => tab.removeEventListener('click', onTabClick));
+            tablist.removeEventListener('keydown', onKey);
+            stage.removeEventListener('pointerdown', onStagePointer);
+        };
+    }
+
+    function setup() {
+        w.__viewSwitcherCleanups?.forEach((fn) => fn());
+        w.__viewSwitcherCleanups = Array.from(
+            document.querySelectorAll<HTMLElement>('[data-view-switcher]')
+        ).map(init);
+    }
+
+    // Runs on the first load and after every ClientRouter navigation; the
+    // previous page's timers and observers are torn down first.
+    document.addEventListener('astro:page-load', setup);
+</script>

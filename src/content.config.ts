@@ -50,6 +50,25 @@ const projects = defineCollection({
             // Optional H1 for the project page when it should differ from the
             // name used in listings and "View next" (which keep `title`).
             pageTitle: z.string().optional(),
+            // Optional line above the H1 (company · year · domain) and line
+            // under it (one sentence on what the product is). Victor,
+            // 2026-11-15, first used on the Developer Platform case.
+            eyebrow: z.string().optional(),
+            subtitle: z.string().optional(),
+            // Optional hero under the title, shown in a full-width band
+            // (CaseHero.astro). `src` is an image or an .mp4 clip (played
+            // like AutoVideo); `poster` is for clips; `background` is the
+            // band colour, any CSS colour, black by default. Victor,
+            // 2026-11-15, Figma frame 68:428. Pages with a hero also get
+            // that frame's header spacing (see pages/projects/[id].astro).
+            hero: z
+                .object({
+                    src: z.string(),
+                    poster: z.string().optional(),
+                    alt: z.string(),
+                    background: z.string().optional()
+                })
+                .optional(),
             description: z.string().optional(),
             // Optional lines for the hover rail of the project index at the top
             // of every case study: `navSubtitle` (short: the company the work was done at) above

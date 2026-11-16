@@ -1,0 +1,91 @@
+---
+// One labelled row of a case study's fact blocks (Victor, 2026-11-15). Label
+// set from Figma frame 68:428: Overview on its own, then a `---`, then
+// My role, Team & Peers, Users, Challenge, Constraints. Content is regular
+// MDX - a sentence, a few paragraphs or a bullet list. Keep the label set
+// the same across case studies.
+//
+// Layout from Figma frame 68:428 (Victor, 2026-11-15). From md up: label in a
+// 280px column on the left (28/40 regular), text on the right (16/28,
+// paragraphs 12px apart). The row runs from the heading line (20px into the
+// 880 block) to the right edge of the text column (40px in), i.e. 820px.
+// Rows in a run sit 40px apart with no line between them; the last row of a
+// run closes it with a hairline 28px under its text. A `---` between two
+// runs is not drawn - the closing hairline replaces it - and the next run
+// starts 32px below. On phones the label stacks above the text (24/32).
+// Bullet styling (ul/li below) is the earlier one, kept on purpose.
+// The label is a real h2 (Victor, 2026-11-15): a section heading of the case,
+// under the page h1. Its colour comes from the global prose h2 rule
+// (--accent); size, weight and margins below override the prose h2 defaults.
+type Props = {
+    label: string;
+};
+
+const { label } = Astro.props;
+---
+
+<div class="case-row">
+    <h2 class="case-row__label">{label}</h2>
+    <div class="case-row__body"><slot /></div>
+</div>
+
+<style>
+    .case-row {
+        display: grid;
+        gap: 0.5rem;
+    }
+    .case-row + :global(.case-row) {
+        margin-top: 2.5rem;
+    }
+    /* Last row of a run: closing hairline (Figma: black at 20% on the light
+       background; text colour at 20% here so it follows the theme). */
+    :global(.case-row:not(:has(+ .case-row))) {
+        padding-bottom: 1.75rem;
+        border-bottom: 1px solid color-mix(in srgb, var(--text-main) 20%, transparent);
+    }
+    :global(.case-row + hr) {
+        display: none;
+    }
+    :global(.case-row + hr + .case-row) {
+        margin-top: 2rem;
+    }
+    .case-row__label {
+        margin: 0;
+        font-size: 1.5rem;
+        line-height: 2rem;
+        font-weight: 400;
+    }
+    .case-row__body {
+        font-size: 1rem;
+        line-height: 1.75rem;
+    }
+    .case-row__body :global(p) {
+        margin-block: 0;
+    }
+    .case-row__body :global(p + p) {
+        margin-top: 0.75rem;
+    }
+    .case-row__body > :global(:first-child) {
+        margin-top: 0;
+    }
+    .case-row__body > :global(:last-child) {
+        margin-bottom: 0;
+    }
+    .case-row__body :global(ul) {
+        padding-left: 1.1em;
+    }
+    .case-row__body :global(li) {
+        margin-block: 0.35em;
+    }
+    @media (min-width: 768px) {
+        .case-row {
+            grid-template-columns: 280px 1fr;
+            gap: 0;
+            margin-left: -1.25rem;
+        }
+        .case-row__label {
+            font-size: 1.75rem;
+            line-height: 2.5rem;
+        }
+    }
+</style>
