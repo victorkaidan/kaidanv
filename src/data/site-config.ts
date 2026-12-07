@@ -30,7 +30,7 @@ const siteConfig: SiteConfig = {
     ],
     hero: {
         title: 'Building Products and\nDesign Teams for the AI Era',
-        lead: 'Product and design leader turning complex products into ones people can adopt without expert help, and building the teams that do it repeatably, in shorter cycles.',
+        lead: 'Product and design leader turning complex systems into intuitive products people trust, and building the teams that scale them in shorter cycles.',
         actions: [
             { text: 'View selected projects', href: '/projects/' },
             { text: 'Read thoughts & methods', href: '/leadership/shared-loop/' }
