@@ -2,7 +2,7 @@
 // Case-study hero (Figma "Sisense Developer Platform — Webpage", frame 68:428,
 // Victor 2026-11-15): the first screen of the case sits in a coloured band
 // that runs the full browser width, right under the title. The media itself
-// is at most 1024px wide, centred, 4px corners, and touches the top and
+// is at most 1024px wide, centred, 8px corners (Victor, 2026-12-10; was 4), and touches the top and
 // bottom of the band - the colour shows only at the sides. Below 1024 +
 // gutters it shrinks with the page gutter (24px phones, 32px from sm, same as
 // the page). Band colour = `background` (frontmatter `hero.background`),
@@ -19,16 +19,18 @@ type Props = {
     poster?: string;
     alt: string;
     background?: string;
+    /** Corner radius of the media in px (frontmatter `hero.radius`), 8 by default. */
+    radius?: number;
     class?: string;
 };
 
-const { src, poster, alt, background = '#000', class: className } = Astro.props;
+const { src, poster, alt, background = '#000', radius = 8, class: className } = Astro.props;
 const isVideo = /\.(mp4|webm)$/i.test(src);
 ---
 
-<div class:list={['case-hero', className]} style={{ backgroundColor: background }}>
+<div class:list={['case-hero', className]} style={{ backgroundColor: background, '--case-hero-radius': `${radius}px` }}>
     <div class="case-hero__media">
-        {isVideo ? <AutoVideo src={src} poster={poster} alt={alt} /> : <img src={src} alt={alt} decoding="async" />}
+        {isVideo ? <AutoVideo src={src} poster={poster} alt={alt} zoom={false} /> : <img src={src} alt={alt} decoding="async" />}
     </div>
 </div>
 
@@ -55,7 +57,12 @@ const isVideo = /\.(mp4|webm)$/i.test(src);
         display: block;
         width: 100%;
         height: auto;
-        border-radius: 4px;
+        border-radius: var(--case-hero-radius, 8px);
+    }
+    /* AutoVideo sets its own radius with a more specific scoped selector;
+       this one is stronger, so `hero.radius` reaches the clip too. */
+    .case-hero__media :global(.auto-video video[data-autovideo]) {
+        border-radius: var(--case-hero-radius, 8px);
     }
     /* 100vw counts a classic (always visible) scrollbar, so the band can be a
        few px wider than the window: clip that instead of letting the page

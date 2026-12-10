@@ -66,7 +66,10 @@ const projects = defineCollection({
                     src: z.string(),
                     poster: z.string().optional(),
                     alt: z.string(),
-                    background: z.string().optional()
+                    background: z.string().optional(),
+                    // Corner radius of the hero media in px; 8 by default
+                    // for every case (Victor, 2026-12-10, was 4).
+                    radius: z.number().optional()
                 })
                 .optional(),
             description: z.string().optional(),

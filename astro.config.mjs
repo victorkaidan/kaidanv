@@ -25,9 +25,14 @@ function collectDraftPaths(dir, urlBase) {
     return paths;
 }
 
+// Password-protected pages (gated by a Pages Function in functions/): listed
+// on the site, but kept out of the sitemap like drafts.
+const privatePaths = ['/projects/sisense-ai-assistant'];
+
 const draftPaths = new Set([
     ...collectDraftPaths('src/content/projects', '/projects'),
-    ...collectDraftPaths('src/content/leadership', '/leadership')
+    ...collectDraftPaths('src/content/leadership', '/leadership'),
+    ...privatePaths
 ]);
 
 // https://astro.build/config

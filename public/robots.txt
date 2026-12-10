@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /projects/sisense-agentic-platform/saini/
+Disallow: /projects/sisense-ai-assistant/
+Disallow: /uploads/2025/assistant/
 
 Sitemap: https://kaidanv.com/sitemap-index.xml

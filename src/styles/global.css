@@ -113,6 +113,32 @@ html {
     z-index: 100;
 }
 
+/* Click-to-zoom for case-study clips (AutoVideo, Victor 2026-12-10): the
+   same overlay colour and timing as medium-zoom on images. */
+video[data-autovideo][data-zoom] {
+    cursor: zoom-in;
+}
+video.video-zoom-opened,
+.video-zoom-overlay {
+    cursor: zoom-out;
+}
+.video-zoom-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(20, 20, 20, 0.6);
+    opacity: 0;
+    transition: opacity 300ms;
+}
+.video-zoom-overlay.is-open {
+    opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+    video[data-autovideo][data-zoom] {
+        cursor: auto;
+    }
+}
+
 @layer utilities {
     .prose {
         --tw-prose-body: var(--text-color-main);
@@ -293,6 +319,24 @@ html {
     .prose figure.figure-stack img {
         display: block;
         margin-block: 0;
+    }
+
+    /* Images inside a case study: 8px corners, the same as the hero and the
+       clips (Victor, 2026-12-10; were square). A stack reads as one picture,
+       so only its outer corners are rounded. */
+    .case-body img {
+        border-radius: 8px;
+    }
+    .case-body figure.figure-stack img {
+        border-radius: 0;
+    }
+    .case-body figure.figure-stack img:first-of-type {
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+    }
+    .case-body figure.figure-stack img:last-of-type {
+        border-bottom-left-radius: 8px;
+        border-bottom-right-radius: 8px;
     }
 
     .prose .step-number {

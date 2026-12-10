@@ -69,11 +69,12 @@ const headerClass = hero ? 'indent-heading mb-8 md:mb-12' : 'indent-heading mb-8
                     poster={hero.poster}
                     alt={hero.alt}
                     background={hero.background}
+                    radius={hero.radius}
                     class="mb-8 md:mb-12"
                 />
             )
         }
-        <div class="prose sm:prose-lg flow max-w-none">
+        <div class="case-body prose sm:prose-lg flow max-w-none">
             <Content />
         </div>
     </article>

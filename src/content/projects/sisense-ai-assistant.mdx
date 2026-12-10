@@ -1,0 +1,238 @@
+---
+title: "Sisense AI Assistant"
+subtitle: "An AI assistant for analytics: charts, dashboards and data models from a conversation"
+hero:
+  src: "/uploads/2025/assistant/assistant-hero.mp4"
+  poster: "/uploads/2025/assistant/assistant-hero-poster.jpg"
+  alt: "Prototype walkthrough: the assistant opens in a side panel next to the data models, follows the user into a model and onto a dashboard, and takes a selected widget as its context"
+  background: "#b3b3b9"
+description: "An AI assistant for analytics - charts, dashboards and sample data models from a conversation, in the platform and in customers' products."
+navSubtitle: "Sisense"
+navDescription: "The platform's first AI product: charts, dashboards and sample data from a conversation. It grew from a popup over dashboards into a panel next to every asset, and into a widget for customers' apps."
+publishDate: "2025-06-01"
+isFeatured: true
+draft: false
+thumbnail:
+  src: "/uploads/thumbs/preview-assistant.webp"
+  alt: "Sisense AI Assistant - the whole screen in perspective, the side-by-side panel sharp and the dashboard blurring away to the left"
+seo:
+  image:
+    src: "/uploads/2025/assistant/assistant-cover.jpg"
+    alt: "Sisense AI Assistant - conversation next to a canvas with charts"
+---
+
+import AutoVideo from '../../components/AutoVideo.astro';
+import CaseRow from '../../components/CaseRow.astro';
+import ViewSwitcher from '../../components/ViewSwitcher.astro';
+
+<CaseRow label="Overview">
+
+Sisense sells embedded analytics - dashboards and data experiences other companies build into their own products.
+
+The AI Assistant was the platform's first AI product and the first step of its AI-native transformation. Users ask in plain language and get charts and dashboards, and a new user can get a sample data model built around their own business. The same engine powers an assistant that customers embed in their products for their end users.
+
+</CaseRow>
+
+---
+
+<CaseRow label="My role">
+Led the design of the AI Assistant from concept to release, through every stage. Designed hands-on the standalone AI workspace, the new version of the dashboard assistant and the side-by-side assistant. Guided the product manager on the assistant's functionality and behavior, and worked closely with the AI team on what the engine could do.
+</CaseRow>
+
+<CaseRow label="Team & peers">
+
+- 2 product designers
+- AI product manager and AI director, ML engineers, data scientists
+
+</CaseRow>
+
+<CaseRow label="Users">
+
+- Analysts and dashboard authors
+- New users exploring the product on their own in the product-led motion
+- Dashboard viewers, in Sisense and inside customers' products
+
+</CaseRow>
+
+<CaseRow label="Challenge">
+
+- Fast, reliable analysis for people who don't know how their data is organized
+- Several results at once, each refined many times
+- A new user seeing the product's value on data they recognize, in the first session
+- Moving between the assistant and the dashboards or models it works on without losing context
+
+</CaseRow>
+
+<CaseRow label="Constraints">
+
+- Trust came first: a wrong answer or no answer costs it at once, so most engineering effort went into answer quality, and the engine set the order in which features could appear
+- Answers are only as good as the data model behind them
+- Every answer respects AI quotas and the user's data permissions, down to row and column level
+- Dashboards and the data area were too complex and interconnected to host an assistant side by side in the first release
+- Questions beyond what the data model defines, and work with complex models, came in later stages
+
+</CaseRow>
+
+## Approach
+
+The work ran in four stages:
+
+1. Dashboard assistant - a popup over the dashboard that builds a chart for an ad-hoc question and adds it to the dashboard as a widget
+2. Research on BI competitors and new AI products - how they work with data and how they show it
+3. Standalone AI workspace for generating charts, dashboards and sample data models, with a new version of the dashboard assistant in the same design
+4. Side-by-side assistant that understands the context of the assets open and selected on screen
+
+At every stage the design followed what the engine could do, so we worked from real model answers together with the AI team.
+
+## How it evolved
+
+### Dashboard assistant: a chart for an ad-hoc question
+
+The first stage was an assistant in a popup over the dashboard. The user asks an ad-hoc question, the assistant builds a chart, and the user adds it to the dashboard as a widget, keeps it or closes it.
+
+The chart was the main result, so the whole interaction with AI was built around creating and refining it.
+
+<figure>
+    <img src="/uploads/2025/assistant/assistant-first-gen.jpg" alt="First-generation dashboard assistant in a popup: conversation with suggested questions on the left, a scatter chart with an AI summary on the right, Download and Add to Dashboard buttons" loading="lazy" />
+    <figcaption>First version: one chart per question, added to the dashboard as a widget</figcaption>
+</figure>
+
+Later I redesigned it together with the standalone workspace. Both use the same design system, the same interaction patterns and the same engine.
+
+Over a dashboard the assistant works only with that dashboard. Suggested questions come from its data, and new widgets are saved into it.
+
+<figure>
+    <img src="/uploads/2025/assistant/assistant-dashboard-narrative.jpg" alt="The new dashboard assistant over a lead-generation dashboard: a bar chart of cost per lead by source, with the summary and insights moved to the right of the chart on request" loading="lazy" />
+    <figcaption>New version: asked in the chat, the assistant moved the summary and insights next to the chart</figcaption>
+</figure>
+
+### Standalone AI workspace: charts, dashboards and sample data
+
+The workspace is a separate tab for working with AI. It works across all models and dashboards, and it also works with data:
+
+- generates charts and dashboards from existing models
+- builds a sample data model for the industry or business the user names, so a new user in the product-led motion sees first charts about something they recognize
+- in the latest version, analyzes the tables a user adds and links them into a model, continuing the Model Assistant work from the [developer platform](/projects/sisense-forge/)
+
+<figure>
+    <img src="/uploads/2025/assistant/assistant-studio-start.jpg" alt="Assistant start screen with four starting points: a trial data model for an industry, insights into a data set, a chart for my application, a dashboard from a data source" loading="lazy" />
+    <figcaption>Starting points, with a sample model for your industry first</figcaption>
+</figure>
+
+The first version showed charts inside the chat. At full screen width they looked big enough. But users work with several charts at once and change each one many times, and inside the chat a chart is tied to one point in the conversation. So I moved results to a canvas next to the chat.
+
+<ViewSwitcher
+    label="Canvas"
+    start={0}
+    caption="The chat keeps the history, the canvas holds the result"
+    views={[
+        { label: 'Chart', src: '/uploads/2025/assistant/assistant-studio-chart.jpg', alt: 'A column chart on the canvas; in the chat, the list of sample data sources and a card for the chart' },
+        { label: 'Next chart', src: '/uploads/2025/assistant/assistant-studio-second-chart.jpg', alt: 'A donut chart of age ranges on the canvas; the chat now holds cards for both charts' },
+        { label: 'Dashboard', src: '/uploads/2025/assistant/assistant-studio-dashboard.jpg', alt: 'After a refinement and a request to combine them, both charts form a dashboard on the canvas' }
+    ]}
+/>
+
+How it works:
+
+- the chat keeps a card for every result and every version
+- the canvas shows the result in work
+- charts are combined into a dashboard on the canvas
+- frequent actions are buttons on the canvas: code, explanation, download, add to dashboard
+
+<AutoVideo
+    src="/uploads/2025/assistant/assistant-studio-flow.mp4"
+    poster="/uploads/2025/assistant/assistant-studio-flow-poster.jpg"
+    alt="Prototype: from the assistant's start screen, a question about available data, a choice of sample source and the first chart opening on the canvas"
+    caption="The whole flow: from the start screen to the first chart"
+/>
+
+### Side-by-side assistant: the context of the screen
+
+From the start I argued that a separate AI tab splits the product in two:
+
+- the same actions live in two places
+- moving between the assistant and the dashboards or models loses the context
+
+After launch, user feedback, usage data and an analysis of where the assistant was underused showed the same. The side-by-side assistant became a company priority.
+
+How it works:
+
+- the assistant opens in a panel next to the asset
+- it knows what is open on screen and what the user selects: a model, a dashboard, a widget, a part of a chart
+- "make this wider" or "change the colour" applies to the selection, with no extra explanation
+- suggestions change with the context
+
+We also weighed an alternative: AI built into the interface itself, at the level of micro-interactions on each asset. The early assessment showed both pros and cons. The complexity and technical specifics of the platform took it off the table.
+
+The panel keeps the context of the screen and uses chat, a pattern users already know. It is also one of the building blocks of the [agentic platform vision](/projects/sisense-agentic-platform/).
+
+<AutoVideo
+    src="/uploads/2025/assistant/assistant-panel-models.mp4"
+    poster="/uploads/2025/assistant/assistant-panel-models-poster.jpg"
+    alt="The assistant opens in a side panel next to the list of data models, with suggestions for data modeling"
+    caption="1 - the panel next to the data models"
+/>
+
+<AutoVideo
+    src="/uploads/2025/assistant/assistant-panel-model.mp4"
+    poster="/uploads/2025/assistant/assistant-panel-model-poster.jpg"
+    alt="Inside a data model the context chip shows the model, and the suggestions change to actions on it"
+    caption="2 - inside a model, the model becomes the context"
+/>
+
+<AutoVideo
+    src="/uploads/2025/assistant/assistant-panel-dashboard.mp4"
+    poster="/uploads/2025/assistant/assistant-panel-dashboard-poster.jpg"
+    alt="On a dashboard, selecting a widget highlights it and adds it to the conversation; the suggestions follow"
+    caption="3 - a selected widget joins the conversation"
+/>
+
+<AutoVideo
+    src="/uploads/2025/assistant/assistant-panel-code.mp4"
+    poster="/uploads/2025/assistant/assistant-panel-code-poster.jpg"
+    alt="In the dashboard's Code view the data browser closes and the assistant opens next to the code, with suggestions for this dashboard"
+    caption="4 - the same panel next to the dashboard's code"
+/>
+
+## Embedded assistant
+
+The same engine shipped as an AI assistant component in Compose SDK, the company's embedding SDK. Customers add it to their products for their own end users. I directed this work.
+
+- answers come with charts that open large on a click
+- on a wide layout, results open as a storyboard next to the chat, with insights and recommendations
+- customers theme the widget to match their product
+
+<figure>
+    <img src="/uploads/2025/assistant/assistant-embedded-storyboard.jpg" alt="The embedded assistant in a demo store app: a stock question answered in the chat, with a storyboard of forecast charts, an insight and a recommendation next to it" loading="lazy" />
+    <figcaption>In a customer's product: a storyboard next to the chat</figcaption>
+</figure>
+
+For the next generation of the component I made a concept of a configurable widget. The dashboard designer sets it up easily in the Sisense configuration panel:
+
+- expanded and collapsed states, and how the widget behaves in each
+- docked in the dashboard layout, or collapsed to a floating button
+- position and look of the collapsed state
+
+<AutoVideo
+    src="/uploads/2025/assistant/assistant-embedded-configurable.mp4"
+    poster="/uploads/2025/assistant/assistant-embedded-configurable-poster.jpg"
+    alt="The assistant as a dashboard element: docked on the left, moved to the right, collapsed to a floating button"
+    caption="Concept: a configurable widget - docked, moved, collapsed"
+/>
+
+## Validation & results
+
+- Validated in Figma prototype sessions, demos for customers and design partners, internal testing and a beta environment
+- Shipped as the platform's first AI product and became its main AI direction
+- Feedback on the interface confirmed two directions: results on a canvas, and the side-by-side assistant
+- The side-by-side design shipped as the assistant's next stage
+
+The assistant keeps developing along the same plan. The side-by-side assistant is one of the building blocks of the agentic platform vision, which leadership adopted as the platform's direction. The configurable widget is part of the plan for the next generation of the embedded component.
+
+## Reflection
+
+In this project I saw that splitting the work into two separate places, one with AI and one with the product itself, is a dead end: the same actions are duplicated, and the context is lost on every switch.
+
+Conversational AI is still a new field that is looking for its best form. Much depends on the product's context, and also on the platform's capabilities and technical resources. Trends change, but UX built on fundamental principles and on what is convenient for the user shows its advantage in the end.
+
+Even more questions come up with the move from conversational to agentic workflows - but that's [another story](/projects/sisense-agentic-platform/).

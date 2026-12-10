@@ -13,13 +13,22 @@
 // In-site navigation needs one extra step: see the `load()` note in the
 // script. Without it every clip stays on its poster when the page is reached
 // from another page of the site rather than opened directly.
+//
+// Click to zoom (Victor, 2026-12-10): like the images (medium-zoom, which
+// handles <img> only), a click, Enter or Space enlarges the clip over a dark
+// overlay - same margin, colour and 300 ms timing. The clip itself is moved
+// into a fixed layer and scaled, so it keeps playing from the same frame; a
+// placeholder holds its place in the page. Click, Esc, scrolling, resizing or
+// leaving the page closes it. Off with `zoom={false}` (the case hero) and
+// with reduced motion (clips then show native controls instead).
 interface Props {
     src: string;
     poster?: string;
     alt: string;
     caption?: string;
+    zoom?: boolean;
 }
-const { src, poster, alt, caption } = Astro.props;
+const { src, poster, alt, caption, zoom = true } = Astro.props;
 ---
 
 <figure class="auto-video">
@@ -33,7 +42,9 @@ const { src, poster, alt, caption } = Astro.props;
         loop
         playsinline
         preload="metadata"
-        disablepictureinpicture></video>
+        disablepictureinpicture
+        data-zoom={zoom ? '' : undefined}
+        tabindex={zoom ? 0 : undefined}></video>
     {caption && <figcaption>{caption}</figcaption>}
 </figure>
 
@@ -45,7 +56,7 @@ const { src, poster, alt, caption } = Astro.props;
         display: block;
         width: 100%;
         height: auto;
-        border-radius: 4px;
+        border-radius: 8px;
     }
     .auto-video figcaption {
         font-size: 0.85rem;
@@ -145,4 +156,119 @@ const { src, poster, alt, caption } = Astro.props;
     document.addEventListener('astro:after-swap', setupAutoVideo);
     document.addEventListener('astro:page-load', setupAutoVideo);
     setupAutoVideo();
+
+    // --- Click to zoom -------------------------------------------------------
+    type ZoomState = {
+        v: HTMLVideoElement;
+        ph: HTMLElement;
+        ov: HTMLElement;
+        from: DOMRect;
+        scrollY: number;
+        closing: boolean;
+    };
+    const zw = window as Window & { __videoZoom?: ZoomState | null; __videoZoomInstalled?: boolean };
+    const ZOOM_MARGIN = 24; // same as medium-zoom in pages/projects/[id].astro
+    const ZOOM_MS = 300;
+    const SCROLL_OFFSET = 40;
+
+    function openZoom(v: HTMLVideoElement) {
+        if (zw.__videoZoom || reducedMotion()) return;
+        const from = v.getBoundingClientRect();
+        const ph = document.createElement('div');
+        ph.className = 'video-zoom-placeholder';
+        ph.style.height = `${from.height}px`;
+        v.parentNode!.insertBefore(ph, v);
+
+        const ov = document.createElement('div');
+        ov.className = 'video-zoom-overlay';
+        // Moving a media element pauses it; it is played again below.
+        document.body.append(ov, v);
+        v.classList.add('video-zoom-opened');
+        Object.assign(v.style, {
+            position: 'fixed',
+            left: `${from.left}px`,
+            top: `${from.top}px`,
+            width: `${from.width}px`,
+            height: `${from.height}px`,
+            margin: '0',
+            display: 'block',
+            borderRadius: '8px',
+            zIndex: '101',
+            transformOrigin: '0 0',
+            transition: `transform ${ZOOM_MS}ms cubic-bezier(0.2, 0, 0.2, 1)`
+        });
+
+        const vw = document.documentElement.clientWidth;
+        const vh = window.innerHeight;
+        let scale = Math.min((vw - 2 * ZOOM_MARGIN) / from.width, (vh - 2 * ZOOM_MARGIN) / from.height);
+        // Not past the clip's own pixels (1600 px wide).
+        if (v.videoWidth) scale = Math.min(scale, v.videoWidth / from.width);
+        scale = Math.max(scale, 1);
+        const tx = (vw - from.width * scale) / 2 - from.left;
+        const ty = (vh - from.height * scale) / 2 - from.top;
+
+        zw.__videoZoom = { v, ph, ov, from, scrollY: window.scrollY, closing: false };
+        tryPlay(v);
+        requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+                v.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+                ov.classList.add('is-open');
+            })
+        );
+    }
+
+    function closeZoom(instant = false) {
+        const z = zw.__videoZoom;
+        if (!z || z.closing) return;
+        z.closing = true;
+        const finish = () => {
+            z.v.removeAttribute('style');
+            z.v.classList.remove('video-zoom-opened');
+            z.ph.replaceWith(z.v);
+            z.ov.remove();
+            zw.__videoZoom = null;
+            if (!instant && inViewport(z.v)) tryPlay(z.v);
+        };
+        if (instant) return finish();
+        const to = z.ph.getBoundingClientRect();
+        z.v.style.transform = `translate(${to.left - z.from.left}px, ${to.top - z.from.top}px) scale(1)`;
+        z.ov.classList.remove('is-open');
+        window.setTimeout(finish, ZOOM_MS + 20);
+    }
+
+    if (!zw.__videoZoomInstalled) {
+        zw.__videoZoomInstalled = true;
+        document.addEventListener('click', (e) => {
+            if (zw.__videoZoom) {
+                closeZoom();
+                return;
+            }
+            const v = (e.target as Element | null)?.closest?.('video[data-autovideo][data-zoom]');
+            if (v) openZoom(v as HTMLVideoElement);
+        });
+        document.addEventListener('keydown', (e) => {
+            if (zw.__videoZoom) {
+                if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    closeZoom();
+                }
+                return;
+            }
+            const v = (e.target as Element | null)?.closest?.('video[data-autovideo][data-zoom]');
+            if (v && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                openZoom(v as HTMLVideoElement);
+            }
+        });
+        window.addEventListener(
+            'scroll',
+            () => {
+                const z = zw.__videoZoom;
+                if (z && Math.abs(window.scrollY - z.scrollY) > SCROLL_OFFSET) closeZoom();
+            },
+            { passive: true }
+        );
+        window.addEventListener('resize', () => closeZoom(true));
+        document.addEventListener('astro:before-swap', () => closeZoom(true));
+    }
 </script>
