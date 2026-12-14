@@ -11,7 +11,7 @@ const siteConfig: SiteConfig = {
     description:
         'AI-era Product & Design Leader. Leading UX strategy and design practice through AI-native transformation and the shift to PLG.',
     image: {
-        src: '/social-preview.jpg',
+        src: '/social-preview-2026.jpg',
         alt: 'Victor Kaidan - AI-era Product & Design Leader'
     },
     headerNavLinks: [
